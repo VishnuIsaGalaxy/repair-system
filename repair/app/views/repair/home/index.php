@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแจ้งซ่อมคอมพิวเตอร์และอุปกรณ์ไอที</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f6f9; color: #333; }
+
+        /* แบนเนอร์ด้านบนสุด */
+        .header-banner {
+            background: linear-gradient(135deg, #0f9d58 0%, #0b7541 100%);
+            color: white;
+            padding: 18px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .banner-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .faculty-logo {
+            height: 65px;
+            width: auto;
+            object-fit: contain;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .banner-title-group h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .banner-title-group p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .banner-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        /* ลิงก์เข้าสู่ระบบใต้ข้อมูลคณะ/มหาวิทยาลัย */
+        .btn-login-link {
+            color: #fff;
+            text-decoration: none;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-login-link:hover {
+            background-color: #ffffff;
+            color: #0f9d58;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* ส่วนเนื้อหาหลัก */
+        .main-container {
+            max-width: 1140px;
+            margin: 30px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+        }
+
+        .title-section {
+            margin-bottom: 24px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eef2f7;
+        }
+        .title-section h2 { color: #222; font-size: 1.5rem; margin-bottom: 4px; }
+
+        .overview-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .overview-card { background: #fbfcfd; border: 1px solid #edf2f7; padding: 18px 22px; border-radius: 14px; box-shadow: 0 4px 20px rgba(33,37,41,0.02); }
+        .overview-card small { display: block; color: #5f6c7b; font-size: 0.9rem; margin-bottom: 6px; }
+        .overview-card strong { display: block; font-size: 1.8rem; color: #111827; }
+
+        .booking-form {
+            background-color: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #edf2f7;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.04);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-group label { font-weight: 600; color: #344054; font-size: 0.95rem; }
+        
+        input[type="text"], input[type="time"], input[type="file"], select, textarea {
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            outline: none;
+            font-size: 0.95rem;
+            background-color: #f8fafc;
+            width: 100%;
+        }
+        input:focus, select:focus, textarea:focus { border-color: #0f9d58; box-shadow: 0 0 0 4px rgba(15,157,88,0.08); }
+        textarea { resize: vertical; min-height: 130px; }
+        input[type="file"] { padding: 12px 14px; background: #fff; cursor: pointer; }
+
+        .btn-submit {
+            background-color: #f59e0b;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background-color: #d97706; }
+
+        .queue-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .queue-table th {
+            background-color: #f8fafc; color: #334155; text-align: left;
+            padding: 16px 18px; font-size: 0.92rem; border-bottom: 1px solid #e2e8f0;
+        }
+        .queue-table td { padding: 16px 18px; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; vertical-align: middle; color: #475569; }
+        .queue-table tr:hover { background-color: #f1f5f9; }
+        .text-center { text-align: center; }
+
+        .badge { padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; }
+        .badge-waiting { background-color: #fef3c7; color: #92400e; }
+        .badge-process { background-color: #dbeafe; color: #1e40af; }
+        .badge-success { background-color: #dcfce7; color: #166534; }
+        .no-data { text-align: center; color: #64748b; padding: 24px 0; }
+
+        /* ปรับแต่งให้รองรับการแสดงผลบนมือถือสวยงามขึ้น */
+        @media (max-width: 768px) {
+            .header-banner { flex-direction: column; text-align: center; gap: 15px; padding: 15px; }
+            .banner-left { flex-direction: column; gap: 10px; }
+            .banner-right { align-items: center; text-align: center; }
+            .form-row { grid-template-columns: 1fr; gap: 15px; }
+            .overview-cards { grid-template-columns: 1fr; gap: 10px; }
+            .main-container { margin: 15px; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+   
+    <header class="header-banner">
+        <div class="banner-left">
+            <img src="logo.png" alt="โลโก้คณะ" class="faculty-logo">
+            <div class="banner-title-group">
+                <h1>ระบบซ่อมบำรุงคอมพิวเตอร์และอุปกรณ์ไอที</h1>
+                <p>มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตมหาสารคาม</p>
+            </div>
+        </div>
+        <div class="banner-right">
+            <a href="login.php" class="btn-login-link">🔐 เข้าสู่ระบบสำหรับเจ้าหน้าที่</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="title-section">
+            <h2>ลงทะเบียนแจ้งซ่อมคอมพิวเตอร์และอุปกรณ์ไอที</h2>
+        </div>
+
+        <div class="overview-cards">
+            <div class="overview-card">
+                <small>🔴 รอตรวจสอบ</small>
+                <strong><?php echo $statusCounts['รอตรวจสอบ']; ?> รายการ</strong>
+            </div>
+            <div class="overview-card">
+                <small>🔵 อยู่ระหว่างดำเนินการ</small>
+                <strong><?php echo $statusCounts['กำลังดำเนินการ']; ?> รายการ</strong>
+            </div>
+            <div class="overview-card">
+                <small>🟢 ซ่อมเสร็จสิ้น</small>
+                <strong><?php echo $statusCounts['ซ่อมเสร็จสิ้น']; ?> รายการ</strong>
+            </div>
+        </div>
+
+        <form class="booking-form" action="process.php" method="POST" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="fullname">ชื่อ-นามสกุล ผู้แจ้ง:</label>
+                    <input type="text" id="fullname" name="fullname" placeholder="กรอกชื่อและนามสกุล..." required>
+                </div>
+                <div class="form-group">
+                    <label for="booking_time">เวลาที่สะดวกให้เข้าซ่อม:</label>
+                    <input type="time" id="booking_time" name="booking_time" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="building">เลือกอาคาร/ตึก:</label>
+                    <select id="building" name="building" required>
+                        <option value="">-- เลือกตึก --</option>
+                        <option value="อาคารเรียนรวมครุศาสตร์">อาคารเรียนรวมครุศาสตร์</option>
+                        <option value="อาคารสำนักงานคณบดี">อาคารสำนักงานคณบดี</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="floor">ชั้น:</label>
+                    <select id="floor" name="floor" required>
+                        <option value="">-- เลือกชั้น --</option>
+                        <option value="ชั้น 1">ชั้น 1</option>
+                        <option value="ชั้น 2">ชั้น 2</option>
+                        <option value="ชั้น 3">ชั้น 3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="room">ห้อง/สถานที่เจาะจง:</label>
+                    <input type="text" id="room" name="room" placeholder="เช่น ห้อง 302, โถงทางเดิน" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="details">รายละเอียดความเสียหาย / สิ่งที่อยากให้ซ่อม:</label>
+                    <textarea id="details" name="details" placeholder="ระบุอาการเสียเพิ่มเติม..." required></textarea>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="repair_image">แนบรูปภาพความเสียหาย (ถ้ามี):</label>
+                    <input type="file" id="repair_image" name="repair_image" accept="image/*">
+                    <span style="color: #888; font-size: 0.8rem; margin-top: 2px;">* รองรับไฟล์ภาพ .jpg, .png</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">🚀 ส่งข้อมูลแจ้งซ่อม</button>
+        </form>
+
+        <table class="queue-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;" class="text-center">คิวที่</th>
+                    <th style="width: 35%;">ผู้แจ้ง / อาคารสถานที่</th>
+                    <th style="width: 17%;" class="text-center">เวลาเข้าซ่อม</th>
+                    <th style="width: 20%;" class="text-center">สถานะปัจจุบัน</th>
+                    <th style="width: 20%;" class="text-center">วันที่แจ้ง</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($requests)): ?>
+                    <tr>
+                        <td colspan="5" class="no-data">ยังไม่มีรายการแจ้งซ่อมในขณะนี้</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($requests as $index => $request): ?>
+                        <tr>
+                            <td class="text-center"><?php echo $index + 1; ?></td>
+                            <td>
+                                <strong><?php echo htmlspecialchars($request['fullname']); ?></strong><br>
+                                <span style="color: #555; font-size: 0.85rem;">📍 <?php echo htmlspecialchars($request['building'] . ' ' . $request['floor'] . ' (' . $request['room'] . ')'); ?></span>
+                            </td>
+                            <td class="text-center"><?php echo htmlspecialchars(substr($request['booking_time'], 0, 5)); ?> น.</td>
+                            <td class="text-center"><span class="badge <?php echo repair_badge_class($request['status']); ?>"><?php echo htmlspecialchars($request['status']); ?></span></td>
+                            <td class="text-center"><?php echo htmlspecialchars(date('d/m/Y', strtotime($request['created_at']))); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
